@@ -1,9 +1,9 @@
 ---
-name: effect-fullstack-app
+name: create-effect-app
 description: "Scaffold a new full-stack Effect v4 TypeScript monorepo (pnpm or bun workspaces: api, backend, optional Effect UI frontend) with oxlint, oxfmt, husky, lint-staged, strict Effect LSP rules and a vendored Effect repo for agent guidance. Use when the user wants to create, bootstrap or set up a new Effect app or Effect monorepo."
 ---
 
-# Effect full-stack app
+# Create Effect app
 
 Creates a workspace monorepo:
 

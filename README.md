@@ -11,7 +11,7 @@ npx skills add MrGovindan/effect-skills
 To install one skill for one agent:
 
 ```sh
-npx skills add MrGovindan/effect-skills --skill effect-fullstack-app -a claude-code
+npx skills add MrGovindan/effect-skills --skill create-effect-app -a claude-code
 ```
 
 Add `-g` to install it for every project instead of only the current one.
@@ -20,7 +20,7 @@ Add `-g` to install it for every project instead of only the current one.
 
 | Skill | What it does |
 |---|---|
-| [`effect-fullstack-app`](skills/effect-fullstack-app/SKILL.md) | Sets up a new full-stack Effect v4 monorepo with pnpm or bun workspaces. The workspaces are `api` (the shared `HttpApi` contract), `backend` and an optional Effect UI `frontend`. Linting uses oxlint with the strict `@effect/tsgo` rules, but unstable APIs are allowed. Formatting uses oxfmt. Husky and lint-staged run format, lint, type check and tests before each commit. The Effect source is vendored into `repos/effect`, with `AGENTS.md`, `CODING_STANDARDS.md` and `GLOSSARY.md` for agents to follow. |
+| [`create-effect-app`](skills/create-effect-app/SKILL.md) | Sets up a new full-stack Effect v4 monorepo with pnpm or bun workspaces. The workspaces are `api` (the shared `HttpApi` contract), `backend` and an optional Effect UI `frontend`. Linting uses oxlint with the strict `@effect/tsgo` rules, but unstable APIs are allowed. Formatting uses oxfmt. Husky and lint-staged run format, lint, type check and tests before each commit. The Effect source is vendored into `repos/effect`, with `AGENTS.md`, `CODING_STANDARDS.md` and `GLOSSARY.md` for agents to follow. |
 
 After installing, ask your agent something like *"set up a new Effect app called acme"*. The agent picks pnpm or bun on its own when only one is installed. It asks whether to add the Effect UI frontend and whether to add the Effect oxlint add-on, which is recommended.
 
@@ -35,7 +35,7 @@ After installing, ask your agent something like *"set up a new Effect app called
 
 ```
 skills/
-  effect-fullstack-app/
+  create-effect-app/
     SKILL.md                  instructions the agent follows
     scripts/scaffold.mjs      generates, installs and vendors everything
     scripts/detect-pm.sh      picks pnpm or bun without asking when it can

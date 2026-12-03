@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  effect-fullstack-app:
+  create-effect-app:
     name: ${{ matrix.pm }}${{ matrix.ui && ' +ui' || '' }}${{ matrix.lint && ' +effect-lint' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -37,11 +37,11 @@ jobs:
           git config --global init.defaultBranch main
 
       - name: Detect package manager
-        run: sh skills/effect-fullstack-app/scripts/detect-pm.sh "$RUNNER_TEMP"
+        run: sh skills/create-effect-app/scripts/detect-pm.sh "$RUNNER_TEMP"
 
       - name: Scaffold
         run: |
-          node skills/effect-fullstack-app/scripts/scaffold.mjs \
+          node skills/create-effect-app/scripts/scaffold.mjs \
             --dir "$RUNNER_TEMP/app" --name ci-app --pm ${{ matrix.pm }} \
             ${{ matrix.ui && '--ui' || '' }} ${{ matrix.lint && '--effect-lint' || '' }}
 
