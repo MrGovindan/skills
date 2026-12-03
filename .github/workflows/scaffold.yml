@@ -1,0 +1,69 @@
+name: scaffold
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  effect-fullstack-app:
+    name: ${{ matrix.pm }}${{ matrix.ui && ' +ui' || '' }}${{ matrix.lint && ' +effect-lint' || '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        pm: [pnpm, bun]
+        ui: [true, false]
+        lint: [true, false]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - if: matrix.pm == 'pnpm'
+        run: npm install -g pnpm@10
+
+      - if: matrix.pm == 'bun'
+        uses: oven-sh/setup-bun@v2
+
+      - name: Configure git
+        run: |
+          git config --global user.name "ci"
+          git config --global user.email "ci@example.com"
+          git config --global init.defaultBranch main
+
+      - name: Detect package manager
+        run: sh skills/effect-fullstack-app/scripts/detect-pm.sh "$RUNNER_TEMP"
+
+      - name: Scaffold
+        run: |
+          node skills/effect-fullstack-app/scripts/scaffold.mjs \
+            --dir "$RUNNER_TEMP/app" --name ci-app --pm ${{ matrix.pm }} \
+            ${{ matrix.ui && '--ui' || '' }} ${{ matrix.lint && '--effect-lint' || '' }}
+
+      - name: Check
+        working-directory: ${{ runner.temp }}/app
+        run: ${{ matrix.pm }} run check
+
+      - name: Commit through the pre-commit hook
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          test "$(git config core.hooksPath)" = ".husky/_"
+          git add -A
+          git commit -m "chore: scaffold"
+
+      - name: Strict Effect rules reject a floating Effect
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          printf 'import { Effect } from "effect"\n\nEffect.log("x")\n' > packages/api/src/probe.ts
+          git add packages/api/src/probe.ts
+          if git commit -m probe; then echo "probe commit should have failed" && exit 1; fi
+
+      - if: matrix.ui
+        name: Frontend builds
+        working-directory: ${{ runner.temp }}/app/packages/frontend
+        run: ${{ matrix.pm }} run build
