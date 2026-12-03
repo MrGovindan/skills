@@ -15,7 +15,7 @@ Creates a workspace monorepo:
 
 Plus: TypeScript 7 + Effect LSP (`@effect/tsgo`) with a **strict** rule set that **allows unstable APIs**, oxlint (correctness/suspicious/pedantic/perf as errors, `--deny-warnings`), oxfmt (no semicolons, single quotes, width 120), husky + lint-staged (format → lint → typecheck → test), exact versions shared through a workspace **catalog**, `repos/effect` (squashed `git subtree` at the installed `effect` tag, read-only), and agent docs: `AGENTS.md` (+ `CLAUDE.md` → `@AGENTS.md`), `CODING_STANDARDS.md`, `GLOSSARY.md`.
 
-The conventions follow the user's own repos (`MrGovindan/rulebook`, `MrGovindan/uptime-watchdog`): `templates/CODING_STANDARDS.md` is the rulebook standards generalised for an app, merged with uptime-watchdog's testing, naming and single-source-of-truth rules.
+`templates/CODING_STANDARDS.md` holds the review standards every generated project starts with: readability first, Effect idioms, typed errors, `Option` over `undefined`, integration tests first, naming and single source of truth. Projects adapt it to their domain.
 
 All the mechanics live in `scripts/scaffold.mjs`; your job is to gather answers, run it, verify, and report.
 
@@ -86,7 +86,7 @@ Keep it short: where the project is, the PM/runtime and why, whether Effect UI a
 
 - **LSP (`tsconfig.base.json`)**: every diagnostic that is on by default → `"error"`; `unstableApiUsage: "off"`; `ignoreEffectSuggestionsInTscExitCode: false`. With the add-on, `diagnostics: false` so editor/tsc don't duplicate oxlint.
 - **Oxlint (add-on only)**: extends `@effect/tsgo/oxlint-presets/strict.json` (all default-on rules as errors), `effecttsgo/unstable-api-usage: off`, and per-file overrides (tests may `Effect.provide`; scripts/config files may use Node globals; Effect UI files skip `missing-pipeable-signature`).
-- **Oxlint (always)**: `correctness`, `suspicious`, `pedantic`, `perf` as errors with `--deny-warnings`. Off: `require-yield` (Effect generators), `max-classes-per-file`, `no-redeclare` (schema const + type share a name), `prefer-readonly-parameter-types` (Effect's HttpApi handlers and Effect UI `$`/`h` callbacks take mutable framework types; turn it on with an allow-list as in rulebook if wanted).
+- **Oxlint (always)**: `correctness`, `suspicious`, `pedantic`, `perf` as errors with `--deny-warnings`. Off: `require-yield` (Effect generators), `max-classes-per-file`, `no-redeclare` (schema const + type share a name), `prefer-readonly-parameter-types` (Effect's HttpApi handlers and Effect UI `$`/`h` callbacks take mutable framework types; turn it back on with an `allow` list of those types if wanted).
 - `experimentalApiUsage` stays an error. Maintainer rules stay off (as in the strict preset).
 - To allow only specific unstable modules instead of all, set `unstableApiUsage` back to `"error"` and list modules in the plugin's `allowedUnstableApis` (e.g. `["effect/http", "effect/http-api", "effect/ui"]`). See `references/troubleshooting.md`.
 
