@@ -56,6 +56,13 @@ jobs:
           git add -A
           git commit -m "chore: scaffold"
 
+      - name: Commit only lint-ignored scripts through the pre-commit hook
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          printf '// probe\n' >> scripts/effect-rules.mjs
+          git add scripts/effect-rules.mjs
+          git commit -m "chore: touch ignored script"
+
       - name: Strict Effect rules reject a floating Effect
         working-directory: ${{ runner.temp }}/app
         run: |

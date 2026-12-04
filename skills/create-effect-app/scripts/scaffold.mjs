@@ -204,7 +204,7 @@ write(
 export default {
   '*.{ts,mts,cts,js,mjs,cjs}': [
     'oxfmt --no-error-on-unmatched-pattern',
-    'oxlint --fix --deny-warnings --disable-nested-config',
+    'oxlint --fix --deny-warnings --disable-nested-config --no-error-on-unmatched-pattern',
     () => '${run} typecheck',
     () => '${run} test',
   ],
