@@ -34,6 +34,16 @@ IPv6 unavailable. The template defaults `HOST` to `0.0.0.0`; set `HOST=127.0.0.1
 Note `Config.Wrap` fields must be `Config` values (`Config.succeed("x")`), not plain strings — a plain string
 causes a stack overflow in `Config.unwrap`.
 
+## `experimental-api-usage` / `experimentalApiUsage` errors on `effect/ui`
+Since `effect` 4.2.1, Effect UI is marked `@stability experimental`, and the strict rules reject experimental APIs.
+The scaffold allows it in the frontend only, through the Effect plugin options in `tsconfig.base.json`:
+```json
+"overrides": [{ "include": ["packages/frontend/src/**/*.ts"], "options": { "allowedExperimentalApis": ["effect/ui"] } }]
+```
+Both `tsc` and oxlint read it. If a project scaffolded earlier fails on this, run `<pm> run effect:rules` (after
+copying the new `scripts/effect-rules.mjs`) or add the entry by hand. Prefer this over turning
+`effecttsgo/experimental-api-usage` off for the package, which would also allow other experimental APIs.
+
 ## Allow only some unstable APIs
 In `tsconfig.base.json` plugin options:
 ```json

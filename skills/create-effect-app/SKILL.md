@@ -36,7 +36,7 @@ The user can always override by saying which one they want.
 Use AskUserQuestion (or plain text if unavailable). Skip any question the user already answered in their request.
 
 1. **App name / directory** — only if not given. Lowercase kebab-case; it becomes the `@<name>/*` workspace scope.
-2. **Effect UI frontend?** — "Yes, add `packages/frontend` with Effect UI" / "No, backend + api only". Effect UI is in public preview and its APIs are `@stability unstable` (allowed by this setup).
+2. **Effect UI frontend?** — "Yes, add `packages/frontend` with Effect UI" / "No, backend + api only". Effect UI is in public preview and its APIs are `@stability experimental`; this setup allows `effect/ui` in `packages/frontend/src` only.
 3. **Package manager** — only when detect-pm printed `ask`: pnpm / bun.
 4. **Effect oxlint add-on (highly recommended)** — label the first option "Yes (Recommended)". Explain: runs the Effect LSP rules inside oxlint's type-aware linting (`@effect/tsgo` strict preset + `oxlint-tsgolint`), so Effect rules run in lint-staged and the oxc editor extension and aren't reported twice. Without it, the same strict rules are enforced through `tsc` (the patched TypeScript) instead.
 
@@ -84,10 +84,10 @@ Keep it short: where the project is, the PM/runtime and why, whether Effect UI a
 
 `scripts/effect-rules.mjs` reads the installed `@effect/tsgo`, so it tracks new rules automatically (`<pm> run effect:rules` after upgrading):
 
-- **LSP (`tsconfig.base.json`)**: every diagnostic that is on by default → `"error"`; `unstableApiUsage: "off"`; `ignoreEffectSuggestionsInTscExitCode: false`. With the add-on, `diagnostics: false` so editor/tsc don't duplicate oxlint.
+- **LSP (`tsconfig.base.json`)**: every diagnostic that is on by default → `"error"`; `unstableApiUsage: "off"`; `ignoreEffectSuggestionsInTscExitCode: false`; with a frontend, an `overrides` entry allowing `effect/ui` in `packages/frontend/src`. With the add-on, `diagnostics: false` so editor/tsc don't duplicate oxlint.
 - **Oxlint (add-on only)**: extends `@effect/tsgo/oxlint-presets/strict.json` (all default-on rules as errors), `effecttsgo/unstable-api-usage: off`, and per-file overrides (tests may `Effect.provide`; scripts/config files may use Node globals; Effect UI files skip `missing-pipeable-signature`).
 - **Oxlint (always)**: `correctness`, `suspicious`, `pedantic`, `perf` as errors with `--deny-warnings`. Off: `require-yield` (Effect generators), `max-classes-per-file`, `no-redeclare` (schema const + type share a name), `prefer-readonly-parameter-types` (Effect's HttpApi handlers and Effect UI `$`/`h` callbacks take mutable framework types; turn it back on with an `allow` list of those types if wanted).
-- `experimentalApiUsage` stays an error. Maintainer rules stay off (as in the strict preset).
+- `experimentalApiUsage` stays an error, except that with a frontend the plugin's `overrides` allow `effect/ui` (`allowedExperimentalApis`) in `packages/frontend/src/**/*.ts`. Effect UI has been `@stability experimental` since `effect` 4.2.1; the override lives in the LSP plugin options, so both `tsc` and oxlint honour it, and an `effect/ui` import anywhere else still fails. Maintainer rules stay off (as in the strict preset).
 - To allow only specific unstable modules instead of all, set `unstableApiUsage` back to `"error"` and list modules in the plugin's `allowedUnstableApis` (e.g. `["effect/http", "effect/http-api", "effect/ui"]`). See `references/troubleshooting.md`.
 
 ## Changing the defaults
