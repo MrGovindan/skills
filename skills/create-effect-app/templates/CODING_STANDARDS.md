@@ -46,6 +46,7 @@ Readability is the primary standard. Every other section in this file serves it.
 - **Time is `Duration` or `DateTime.Utc`**, never a number of milliseconds or a `Date`, in signatures, state and options alike.
 - **Absence is `Option.none()`**, never a zero-filled sentinel or `undefined`. A state that may not exist yet is `Option<State>`, not a `State` with an `initial` value.
 - **A domain value is a branded schema named for its glossary term**, not a primitive named for its representation: `MonitorName`, not `NonEmptyString`. A constraint that holds only where the value is used gets its own branded refinement, and the base type stays as broad as the glossary defines it. Brand a value when a mix-up is plausible, not every string.
+- **A resource is a `Model.Class`** (`import { Model } from "effect/schema"`), declared once in `packages/api`. Its variants are the shapes each boundary uses: `Monitor`, `Monitor.insert` and `Monitor.update` for persistence, `Monitor.json` for responses, and `Monitor.jsonCreate` and `Monitor.jsonUpdate` for what a user supplies. Mark fields the user doesn't supply with the field helpers (`Model.GeneratedByApp`, `Model.GeneratedByDb`, `Model.DateTimeInsert`, `Model.DateTimeUpdate`, `Model.Sensitive`) rather than declaring a second schema without them.
 - **Prefer effect's data types to bespoke unions.** An outcome that succeeds or fails is a `Result`, and absence is an `Option`, not a hand-rolled `Found | Missing` union.
 
 ## Data, calculations and actions
@@ -86,10 +87,10 @@ Borrow Eric Normand's framing (_Grokking Simplicity_): **data** is inert facts, 
 ## Naming
 
 - **Use the glossary's terms** (`GLOSSARY.md`).
-- **A domain value's schema and its type share one name, with no `Schema` suffix.** Write `export const MonitorName = Schema.NonEmptyTrimmedString.pipe(...)` and `export type MonitorName = typeof MonitorName.Type`. Wire shapes and failure unions keep the suffix, and so does a schema whose plain name would shadow a global (`DateSchema`).
+- **A domain value's schema and its type share one name, with no `Schema` suffix.** Write `export const MonitorName = Schema.NonEmptyString.pipe(...)` and `export type MonitorName = typeof MonitorName.Type`. Wire shapes and failure unions keep the suffix, and so does a schema whose plain name would shadow a global (`DateSchema`).
 - **Prefix `Option`-typed values with `maybe`** (`const maybeMonitor = yield* findMonitor(id)`). This covers variables, parameters and fields; functions and Effects that return an `Option` keep plain names (`findMonitor`). Names fixed by a wire format keep that format's name.
 - **Resources are singular**, and endpoints match tables (`POST /monitor`, `GET /monitor`, table `monitor`).
-- **The user-supplied shape of a resource is `<Entity>Definition`** (`MonitorDefinition`), covering both create and update. Avoid role-specific names like `Create<Entity>Request` or vague ones like `<Entity>Configuration`.
+- **A resource's user-supplied shapes are its Model variants**, `Monitor.jsonCreate` and `Monitor.jsonUpdate`; don't name them separately. A hand-written `<Entity>Definition`, `Create<Entity>Request` or `<Entity>Configuration` restates the Model and drifts from it. When a variant is wrong for an endpoint, fix the field in the Model.
 
 ## Deviations
 
