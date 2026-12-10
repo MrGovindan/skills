@@ -652,7 +652,7 @@ Load the \`effect\` skill if one is available. For API lookups, read \`repos/eff
 - \`ai-docs/src/01_effect\` core · \`09_testing\` \`@effect/vitest\` · \`50_http-client\` · \`51_http-server\` HttpApi${ui ? " · `90_ui` Effect UI" : ""}
 - \`packages/effect/src/\` and \`packages/platform/${runtime}/src/\` for signatures
 
-Lint is strict: every default-on Effect diagnostic is an error${effectLint ? " (oxlint, @effect/tsgo strict preset)" : " (reported by \`tsc\` through the Effect language service)"}. \`unstableApiUsage\` is off on purpose: Effect v4 marks most of its public API unstable, and this project builds on it. Fix diagnostics rather than silencing them; a per-file override in \`.oxlintrc.json\` needs a reason the reviewer would accept.
+Lint is strict: every default-on Effect diagnostic is an error${effectLint ? " (oxlint, @effect/tsgo strict preset)" : " (reported by \`tsc\` through the Effect language service)"}. \`unstableApiUsage\` is off on purpose: Effect v4 marks most of its public API unstable, and this project builds on it.${ui ? " Effect UI is marked experimental, so \`tsconfig.base.json\` allows \`effect/ui\` (\`allowedExperimentalApis\`) in \`packages/frontend/src\` only; other experimental APIs stay errors." : ""} Fix diagnostics rather than silencing them; a per-file override in \`.oxlintrc.json\` needs a reason the reviewer would accept.
 
 ## Vendored source
 

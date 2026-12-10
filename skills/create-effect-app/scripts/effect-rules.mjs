@@ -8,6 +8,9 @@
 //   promoted to "error" and `unstableApiUsage` turned off. When the oxlint add-on
 //   is installed (oxlint-tsgolint in devDependencies), LSP diagnostics are turned
 //   off so they are not reported twice; oxlint enforces them instead.
+//   With an Effect UI frontend (packages/frontend), a plugin override allows the
+//   experimental `effect/ui` APIs in packages/frontend/src only; experimental
+//   APIs stay an error everywhere else. Both tsc and oxlint read this override.
 // - .oxlintrc.json (add-on only): extends the @effect/tsgo `strict` preset with
 //   `effecttsgo/unstable-api-usage` off.
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
@@ -40,12 +43,22 @@ for (const [rule, def] of Object.entries(sevDef)) {
 }
 Object.assign(diagnosticSeverity, OFF)
 
+// Effect UI (effect/ui) is marked @stability experimental since effect 4.2.1.
+const UI_INCLUDE = "packages/frontend/src/**/*.ts"
+const ui = existsSync(join(root, "packages/frontend"))
+
 const tsconfig = read("tsconfig.base.json")
+const previous = (tsconfig.compilerOptions.plugins ?? []).find((p) => p.name === "@effect/language-service")
+const overrides = [
+  ...(previous?.overrides ?? []).filter((o) => !(o.include?.length === 1 && o.include[0] === UI_INCLUDE)),
+  ...(ui ? [{ include: [UI_INCLUDE], options: { allowedExperimentalApis: ["effect/ui"] } }] : []),
+]
 const plugin = {
   name: "@effect/language-service",
   ...(addon ? { diagnostics: false } : {}),
   ignoreEffectSuggestionsInTscExitCode: false,
   diagnosticSeverity: Object.fromEntries(Object.entries(diagnosticSeverity).toSorted(([a], [b]) => a.localeCompare(b))),
+  ...(overrides.length ? { overrides } : {}),
 }
 tsconfig.compilerOptions.plugins = [
   ...(tsconfig.compilerOptions.plugins ?? []).filter((p) => p.name !== "@effect/language-service"),
@@ -73,5 +86,6 @@ if (addon) {
 const errors = Object.values(diagnosticSeverity).filter((s) => s === "error").length
 console.log(
   `effect-rules: ${errors} Effect diagnostics set to error, unstable APIs allowed` +
+    (ui ? ", experimental effect/ui allowed in packages/frontend/src" : "") +
     (addon ? " (enforced by oxlint strict preset; LSP diagnostics off)" : " (enforced by tsc via the Effect LSP)"),
 )
